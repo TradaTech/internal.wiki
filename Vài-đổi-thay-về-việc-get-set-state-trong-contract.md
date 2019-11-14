@@ -1,4 +1,4 @@
-## Hiện tại có vài hàm thay đổi state
+## Hiện tại có vài hàm xử lý contract state
 - `hasState(key)`
 - `getState(key, defaultValue)`
 - `setState(key, value)`
