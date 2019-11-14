@@ -38,6 +38,11 @@ console.log(this.ensureState('keyOrPath', valueIfNotExist))
 - `invokeState`: tương tự `setState` nhưng dùng cho để gọi hàm thay vì gán giá trị. Chẳng hạn để `push` thêm giá trị vào array, ví dụ:
 ```js
 // syntax: invokeState(pathOrKey, initialValue, funcName, funcParam)
-this.invokeState(['locks', msg.sender, 'memoArray'], [], 'push', { name: 'new item' })
+this.invokeState(
+  ['locks', msg.sender, 'memoArray'], // path
+  [], // initialValue (if not exist)
+  'push', // function to call, in this case: array.push
+  { name: 'new item' } // function parameter passed to array.push
+)
 ```
 That will push new item to the end of `memoArray`.
