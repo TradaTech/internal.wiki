@@ -28,7 +28,12 @@ this.setState(['locks', msg.sender, 'name'], 'hello')
 ```
 2. `setState` value có thể nhận giá trị là 1 hàm:
 ```js
-this.setState(['locks', msg.sender, 'count'], count => ((count || 0) + 1)
+this.setState(['locks', msg.sender], lock => {
+  lock = lock || {}
+  lock.name = 'hello'
+  lock.age = 17
+  return lock
+})
 ```
 3. Thêm mới một số hàm
 - `ensureState`: tương tự `getState` nhưng nếu chưa có thì tạo mới.
