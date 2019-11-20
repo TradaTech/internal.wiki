@@ -1,8 +1,8 @@
-Có 1 vài task cho Đức làm từ thứ 4 (20/11/2019) đến hết tuần. Làm theo thứ tự ưu tiên và cuốn chiếu từ trên xuống, đến hết thời gian mà chưa xong cái nào thì... thôi.
+Có 1 vài task cho Đức. Làm theo thứ tự ưu tiên và cuốn chiếu từ trên xuống, đến hết thời gian mà chưa xong cái nào thì... thôi.
 
 ## Compile và thử RocksDB và Node version mới nhất
 
-Múc đích: muốn dùng rocksDB version sync trong Icetea (vì dùng async để load state thì làm cho mọi việc trở nên phức tạp).
+Mục đích: muốn dùng rocksDB version sync trong Icetea (vì dùng async để load state thì làm cho mọi việc trở nên phức tạp).
 
 https://github.com/dberesford/rocksdb-node
 
@@ -52,10 +52,14 @@ Như vậy, không cần set ra getter và setter liên quan. Muốn thay đổi
 ### Về cách xử lý initial value cho class field
 
 ```js
-abc = xyz
+@state someState = constantOrNonconstant
+nonState = dependOnStateOrNot
 ```
 
-Cần xác đinh là xyz là `constant` hay `non-constant`.
+Đối với field có khai báo là `@state`, cần xác đinh là initial value là `constant` hay `non-constant`.
+Đối với field không khai báo là `@state`, cần xác định initial value là `state-dependent` hay `state-independent`.
+
+Chú ý: các khái niệm constant, non-constant, state-dependent, state-independent ở đây là áp dụng cho __initial value__ của field.
 
 Như thế nào là constant?
 Là giá trị mà tại thời điểm __on_deploy nó khác so với ở những lần gọi (view/pure/tx) sau đó. Ví dụ:
@@ -64,11 +68,29 @@ Là giá trị mà tại thời điểm __on_deploy nó khác so với ở nhữ
 
 Trường hợp quá phức tạp không quyết định được có phải constant hay không thì chọn phương án an toàn: coi là non-constant. Ví dụ: 1 lời gọi hàm vẫn là contant nếu nó ko phụ thuộc vào block, msg và state (ví dụ hàm pure). Tuy nhiên, để đánh giá bằng babel thì (có thể) phức tạp, trừ khi nó được khai báo là `@pure`.
 
-1. Field không phải `@state`, initial value là constant
+Như thế nào là state-dependent.
+```js
+@state a = non-constant
+b = a.set() // b is not a state, but it depends on state a, thus is state dependent.
+c = 100 // c is clearly state-independent
+```
+
+Trường hợp như sau thì b vẫn ko phải là state-dependent.
+```js
+@state a = constant
+b = a.set() // because a's initial value is a constant, the initial value of b is state-independent
+c = 100 // c is clearly state-independent
+```
+
+Nếu việc phân biệt khó quá thì version hiện tại cứ coi như sau cho dễ code:
+- initial value của 1 field là non-constant thì coi là state-dependent.
+- còn nếu là contant thì coi là state-independent
+
+1. Field không phải `@state`, initial value là state-independent.
 
 ```js
 @contract class X {
-  abc = constant
+  abc = state-independent
 }
 ```
 => giữ nguyên không cần xử lý gì
@@ -106,7 +128,7 @@ Note: không đưa set intial value vào trong __on_deploy vì giá trị là co
 }
 ```
 
-4. Field không là `@state`, initial value là non-constant
+4. Field không là `@state`, initial value là state-dependent
 ```js
 @contract class X {
   @state abc = non-constant
@@ -127,3 +149,20 @@ Sửa thành như sau:
 }
 ```
 
+Chú ý: giá trị của field @state không thể là 1 trong các instanceOf ['Function', 'Promise', 'Symbol', 'WeakMap']. Nếu có thể check được thì cần báo lỗi ngay. Ít nhất là cần check cho trường hợp function, các thể loại khác khó thì thôi.
+
+```js
+@state a = function() {}
+@state b = () => {} // block
+@state b = () => value/expression
+```
+
+Các trường hợp @state trên cần báo lỗi ngay. Chú ý là nếu ko có @state thì lại không được báo lỗi.
+
+Một số case khó hơn thì ko check được thì thôi. Ví dụ:
+```js
+const a = () => () => 1
+@state b = a()
+```
+
+Trường hợp này state b cũng có giá trị là 1 function, nhưng việc check khó hơn, nên có thể ko check cũng được (sẽ báo lỗi tại runtime). 
