@@ -21,14 +21,14 @@ Chạy thử được là được, chưa cần tích hợp gì vào Icetea.
 ### Bỏ dùng Proxy
 Proxy dẫn đến rất nhiều vấn đề rắc rối (đã thử fix nhưng thỉnh thoảng lại có vấn đề mới, nhiều edge cases). Nên muốn bỏ hẳn dùng Proxy cho đơn giản.
 
-Cách code mới sẽ như sau:
+Giả sử có code như sau:
 ```js
 @contract class HelloWorld {
    @state intValue = someInitialValue
 }
 ```
 
-Code được sinh ra như sau:
+Từ giờ, hãy transform thành như sau (về việc xử lý initial value hãy xem ở phần sau):
 ```js
 const { path: __path } = require(';').stateUtil(this)
 class HelloWorld {
