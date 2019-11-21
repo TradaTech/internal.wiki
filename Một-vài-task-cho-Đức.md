@@ -211,3 +211,9 @@ module.exports = () => {
 Cần làm:
 - Hãy tìm hiểu xem Browserify đang làm thế nào, có bị tình huống như này không? Nếu nó ok, hãy làm giống nó (có thể clone/fork logic của nó sang cũng được)
 - Cần chú ý là ko include 1 file 2 lần. Ví dụ `require('b.js')` 2 lần (có thể ở cùng file hoặc ở nhiều file khác nhau) thì trong bundle cũng chỉ include source 1 lần, nếu ko bundle size sẽ rất lớn và thừa (có lẽ Browserify cũng xử lý được việc này).
+
+## Vài thay đổi khác cho sunseed
+
+1. Dùng method `ondeploy` để chạy khi deploy và `constructor` nếu có vấn giữ nguyên không tự đổi tên thành `__on_deployed` (việc không có constructor khiến muốn thực hiện 1 số việc khi constructor (initialize, merge object ngoài vào class, v.v.) trở nên khó khăn (vì `__on_deployed` chỉ chạy 1 lần ko dùng được). Hiện tại đã thêm `onready` để dùng cho case này nhưng nếu cứ để nguyên `constructor` và `ondeploy` thì tiện và quen thuộc hơn (bỏ bắt chước Ethereum, đây có lẽ là điểm trừ của Ethereum ko cần bắt chước).
+
+2. Việc check types đang tự check trong wrapper, nhưng trong helper/types đã có rồi hãy dùng nó để đơn giản hoá wrapper
