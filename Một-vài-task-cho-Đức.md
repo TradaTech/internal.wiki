@@ -24,13 +24,7 @@ Proxy dẫn đến rất nhiều vấn đề rắc rối (đã thử fix nhưng 
 Cách code mới sẽ như sau:
 ```js
 @contract class HelloWorld {
-   @state intValue: number = 0
-   @view getIntValue(): number {
-     return intValue.get()
-   }
-   @transaction setIntValue(value: number) {
-     return intValue.set(value)
-   }
+   @state intValue = someInitialValue
 }
 ```
 
@@ -38,16 +32,44 @@ Code được sinh ra như sau:
 ```js
 const { path: __path } = require(';').stateUtil(this)
 class HelloWorld {
-  intValue = __path('intValue', 0)
-  @view getIntValue(): number {
-     return intValue.get()
-   }
-   @transaction setIntValue(value: number) {
-     return intValue.set(value)
-   }
+  intValue = __path('intValue', someInitialValue)
 }
 ```
-Như vậy, không cần set ra getter và setter liên quan. Muốn thay đổi value thì phải gọi `set()`. Việc gọi `get()` chỉ lấy được bản copy, nếu sửa mà không gọi `set()` thì sẽ không được lưu lại.
+Như vậy, không cần sinh ra getter và setter liên quan. Không sinh ra thêm code gì khác.
+
+Từ version này không thể dùng trực tiếp các biến @state như biến thông thường. Vì như thế phải dùng Proxy phức tạp mà dev lại không ý thức được việc get/set giá trị là expensive operation (phải load từ state store, có thể là từ database) nên dev không cache lại giá trị khi cần.
+
+Ví dụ code cũ:
+```js
+@contract class Old {
+  @state simple: number = 0
+  @state complex = {}
+  @transaction doSomething() {
+    const a = simple
+    const b = simple // this loads from DB again, but dev don't pay attention
+    simple = 3
+    complex.a = { b: 1}
+    complex.b = complex.a.b // save the whole object to state while only change a prop
+  }
+}
+```
+
+Từ giờ dev phải viết thành.
+```js
+@contract class Old {
+  @state simple: number = 0
+  @state complex = {}
+  @transaction doSomething() {
+    const a = simple.value()
+    const b = a // user understand that get() is expensive
+    simple.value(3)
+    complex.set('a', {b: 1}) // same as complex.set(['a', 'b'], 1)
+    complex.set('b', complex.get(['a', 'b'])) // just pass the path to the property
+  }
+}
+```
+
+Tên method get/set sẽ khiến dev ý thức hơn (lúc đầu còn định để load/save cho nó mạnh mẽ rõ ràng là expensive operation).
 
 ### Về cách xử lý initial value cho class field
 
