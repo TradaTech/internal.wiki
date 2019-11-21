@@ -149,6 +149,8 @@ Sửa thành như sau:
 }
 ```
 
+> Note: cần đảm bảo khi đưa vào __on_deploy thì thứ thự câu lệnh vẫn giữ như trong khai báo (bản hiện tại đang bị đảo ngược lại, dẫn đến field phụ thuộc nhau bị lỗi).
+
 Chú ý: giá trị của field @state không thể là 1 trong các instanceOf ['Function', 'Promise', 'Symbol', 'WeakMap']. Nếu có thể check được thì cần báo lỗi ngay. Ít nhất là cần check cho trường hợp function, các thể loại khác khó thì thôi.
 
 ```js
