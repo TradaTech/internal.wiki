@@ -189,4 +189,25 @@ const a = () => () => 1
 @state b = a()
 ```
 
-Trường hợp này state b cũng có giá trị là 1 function, nhưng việc check khó hơn, nên có thể ko check cũng được (sẽ báo lỗi tại runtime). 
+Trường hợp này state b cũng có giá trị là 1 function, nhưng việc check khó hơn, nên có thể ko check cũng được (sẽ báo lỗi tại runtime).
+
+## Xem lại cách xử lý module để tuân thủ CommonJS spec
+
+Hiên tại đang xảy ra như sau: biến khai báo bên ngoài module cũng dùng được trong module. Điều này vi phạm tính cô lập của module.
+
+Ví dụ:
+
+```js
+// a.js
+const a = 1
+require('b.js')()
+
+// b.js
+module.exports = () => {
+  console.log(a) // this will print '1'
+}
+```
+
+Cần làm:
+- Hãy tìm hiểu xem Browserify đang làm thế nào, có bị tình huống như này không? Nếu nó ok, hãy làm giống nó (có thể clone/fork logic của nó sang cũng được)
+- Cần chú ý là ko include 1 file 2 lần. Ví dụ `require('b.js')` 2 lần (có thể ở cùng file hoặc ở nhiều file khác nhau) thì trong bundle cũng chỉ include source 1 lần, nếu ko bundle size sẽ rất lớn và thừa (có lẽ Browserify cũng xử lý được việc này).
