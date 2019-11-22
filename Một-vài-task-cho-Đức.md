@@ -63,7 +63,7 @@ Từ giờ dev phải viết thành.
   @state complex = {}
   @transaction doSomething() {
     const a = this.simple.value()
-    const b = a // user understand that get() is expensive
+    const b = a // dev understands that value() is expensive
     this.simple.value(3)
     this.complex.set('a', {b: 1}) // same as complex.set(['a', 'b'], 1)
     this.complex.set('b', this.complex.get(['a', 'b'])) // just pass the path
