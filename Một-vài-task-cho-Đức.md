@@ -11,7 +11,7 @@ Dù repo này bị bỏ rơi nhưng mà nó hỗ trợ sync, có thể dựa và
 Cách làm:
 1. Fork thằng trên về tradatech repo
 Anh đã fork luôn ở đây: https://github.com/TradaTech/rocksdb-node
-2. Chạy thử với rocksdb và Node 12 LTS
+2. Chạy thử với rocksdb __latest__ và Node 12 LTS
 3. Nếu có bug thì fix
 
 Chạy thử được là được, chưa cần tích hợp gì vào Icetea.
