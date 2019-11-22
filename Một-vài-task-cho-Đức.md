@@ -213,6 +213,8 @@ const a = () => () => 1
 
 Trường hợp này state b cũng có giá trị là 1 function, nhưng việc check khó hơn, nên có thể ko check cũng được (sẽ báo lỗi tại runtime).
 
+Note: hãy khai báo các tên như `__on_deployed`, `__on_received`, v.v. vào 1 file constant vì như hiện tại dễ bị sai chính tả.
+
 ## Xem lại cách xử lý module để tuân thủ CommonJS spec
 
 Hiên tại đang xảy ra như sau: biến khai báo bên ngoài module cũng dùng được trong module. Điều này vi phạm tính cô lập của module.
