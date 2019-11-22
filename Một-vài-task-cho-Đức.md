@@ -236,6 +236,6 @@ Cần làm:
 
 ## Vài thay đổi khác cho sunseed
 
-1. Dùng method `ondeploy` để chạy khi deploy và `constructor` nếu có vấn giữ nguyên không tự đổi tên thành `__on_deployed` (việc không có constructor khiến muốn thực hiện 1 số việc khi constructor (initialize, merge object ngoài vào class, v.v.) trở nên khó khăn (vì `__on_deployed` chỉ chạy 1 lần ko dùng được). Hiện tại đã thêm `onready` để dùng cho case này nhưng nếu cứ để nguyên `constructor` và `ondeploy` thì tiện và quen thuộc hơn (bỏ bắt chước Ethereum, đây có lẽ là điểm trừ của Ethereum ko cần bắt chước).
+1. Dùng method `ondeploy` để chạy khi deploy. Như vậy, `constructor` nếu có vẫn giữ nguyên không tự đổi tên thành `__on_deployed`. Hiện tại, việc không có constructor khiến muốn thực hiện 1 số việc khi constructor (initialize, merge object ngoài vào class, v.v.) trở nên khó khăn (vì `__on_deployed` chỉ chạy 1 lần ko dùng được). Hiện tại đã thêm `onready` để dùng cho case này nhưng nếu cứ để nguyên `constructor` và `ondeploy` thì tiện và quen thuộc hơn (bỏ bắt chước Ethereum, đây có lẽ là điểm trừ của Ethereum ko cần bắt chước).
 
 2. Việc check types đang tự check trong wrapper, nhưng trong helper/types đã có rồi hãy dùng nó để đơn giản hoá wrapper
