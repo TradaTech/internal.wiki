@@ -45,11 +45,13 @@ Ví dụ code cũ:
   @state simple: number = 0
   @state complex = {}
   @transaction doSomething() {
-    const a = simple
-    const b = simple // this loads from DB again, but dev don't pay attention
-    simple = 3
-    complex.a = { b: 1}
-    complex.b = complex.a.b // save the whole object to state while only change a prop
+    const a = this.simple
+    const b = this.simple // this loads from DB again, but dev don't pay attention
+    this.simple = 3
+    this.complex.a = { b: 1}
+
+    // save the whole BIG object to state while only change a single prop
+    this.complex.b = this.complex.a.b
   }
 }
 ```
@@ -60,11 +62,11 @@ Từ giờ dev phải viết thành.
   @state simple: number = 0
   @state complex = {}
   @transaction doSomething() {
-    const a = simple.value()
+    const a = this.simple.value()
     const b = a // user understand that get() is expensive
-    simple.value(3)
-    complex.set('a', {b: 1}) // same as complex.set(['a', 'b'], 1)
-    complex.set('b', complex.get(['a', 'b'])) // just pass the path to the property
+    this.simple.value(3)
+    this.complex.set('a', {b: 1}) // same as complex.set(['a', 'b'], 1)
+    this.complex.set('b', this.complex.get(['a', 'b'])) // just pass the path
   }
 }
 ```
@@ -83,14 +85,19 @@ nonState = dependOnStateOrNot
 
 Chú ý: các khái niệm constant, non-constant, state-dependent, state-independent ở đây là áp dụng cho __initial value__ của field.
 
-Như thế nào là constant?
-Là giá trị mà tại thời điểm __on_deploy nó khác so với ở những lần gọi (view/pure/tx) sau đó. Ví dụ:
+__Như thế nào là `non-constant`?__
+
+Là initial value mà tại thời điểm `__on_deployed` có giá trị đó khác so với giá trị đó ở những lần gọi (view/pure/tx) sau đó. Ví dụ:
 - Nó phụ thuộc vào 1 state
 - Nó phụ thuộc vào blockchain (block, msg)
 
 Trường hợp quá phức tạp không quyết định được có phải constant hay không thì chọn phương án an toàn: coi là non-constant. Ví dụ: 1 lời gọi hàm vẫn là contant nếu nó ko phụ thuộc vào block, msg và state (ví dụ hàm pure). Tuy nhiên, để đánh giá bằng babel thì (có thể) phức tạp, trừ khi nó được khai báo là `@pure`.
 
-Như thế nào là state-dependent.
+__Như thế nào là state-dependent?__
+
+- `state-dependent`: phụ thuộc vào state
+- `state-independent`: độc lập với state
+
 ```js
 @state a = non-constant
 b = a.set() // b is not a state, but it depends on state a, thus is state dependent.
@@ -107,6 +114,21 @@ c = 100 // c is clearly state-independent
 Nếu việc phân biệt khó quá thì version hiện tại cứ coi như sau cho dễ code:
 - initial value của 1 field là non-constant thì coi là state-dependent.
 - còn nếu là contant thì coi là state-independent
+- một hàm trực tiếp thì coi là state-independent (vì hàm nó không chạy ngay, nên bên trong hàm có state thì cũng ko phụ thuộc state đó).
+
+Ví dụ:
+```
+@contract class X {
+  @state a = non-contant
+  b = () => { this.a.value(1) }
+  c = function () { this.a.value(2) }
+}
+```
+
+Cho dù bên trong các hàm b và c có access đến state, vì nó là function trực tiếp nên cũng coi là state-independent. Thực tế, đây là các viết tương tự method, chỉ khác là nếu dùng arrow function thì ko lo việc bind biến this.
+
+Trường hợp ko phải là hàm trực tiếp mà là kết quả của biểu thức trả về hàm, do khó detect tại compile time, nên có thể coi là state-dependent.
+
 
 1. Field không phải `@state`, initial value là state-independent.
 
@@ -158,7 +180,7 @@ Note: không đưa set intial value vào trong __on_deploy vì giá trị là co
 }
 ```
 
-Sửa thành như sau:
+Transpile thành như sau:
 
 ```js
 @contract class X {
