@@ -150,7 +150,7 @@ Note: không được đưa vào __on_deploy vì như vậy nó chỉ được g
 => convert thành:
 ```js
 @contract class X {
-  @state abc = __path('abc', 1)
+  abc = __path('abc', 1)
 }
 ```
 Note: không đưa set intial value vào trong __on_deploy vì giá trị là constant, như vậy tiết kiệm được 1 chút state.
